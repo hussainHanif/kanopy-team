@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kanopy Projects
 
-## Getting Started
+A project search system for the Kanopy team — browse, search, and filter government (`gov`) and software (`soft`) projects. Access is restricted to whitelist members defined in an environment variable.
 
-First, run the development server:
+## Tech stack
+
+- **Next.js 16** (App Router) + **TypeScript**
+- **Tailwind CSS** + **shadcn/ui**
+- Signed HttpOnly cookie sessions (HMAC-SHA256, Web Crypto — works in Edge middleware)
+- Server Actions for login/logout
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 — you'll be redirected to `/login`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Test credentials
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Username  | Password     |
+| --------- | ------------ |
+| `michael` | `Kanopy@123` |
+| `hussain` | `Kanopy@456` |
 
-## Learn More
+Any other credentials get the error **"Invalid credentials"**.
 
-To learn more about Next.js, take a look at the following resources:
+Whitelist members are defined as JSON in `.env.local` → `WHITELIST_USERS`. Add/remove users there (restart the dev server after changes).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Features
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Auth**: middleware-protected routes; only whitelist members can log in; signed, tamper-proof session cookie; logout.
+- **Listing** (`/`): 33 projects from `src/data/projects.json`, paginated at 10 per page.
+- **Search**: by name and description, **debounced (400 ms)**, synced to the URL (shareable links).
+- **Filters**: by type (Government / Software) and status (Active / In Progress / Completed / On Hold); filters reset pagination.
+- **Detail page** (`/projects/[id]`): full project info with a back button; 404 state for unknown IDs.
+- **Responsive**: login, listing, and detail layouts adapt to mobile.
 
-## Deploy on Vercel
+## Structure (DRY)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/lib/types.ts` — shared types + single source of type/status options
+- `src/lib/projects.ts` — one `getProjects()` used for search + filter + pagination
+- `src/lib/labels.ts` — label/badge styling maps reused everywhere
+- `src/lib/session.ts` / `auth.ts` — token signing shared by middleware and server
+- `src/hooks/use-debounce.ts` — reusable debounce hook
+- `src/components/` — reusable `ProjectCard`, badges, filters, pagination, header
