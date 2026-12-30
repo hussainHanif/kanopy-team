@@ -9,6 +9,10 @@ export function statusLabel(value: string): string {
   return PROJECT_STATUSES.find((s) => s.value === value)?.label ?? value;
 }
 
+/**
+ * Badge color maps keyed by the raw data values. Both fall back gracefully:
+ * an unknown value just renders the default badge style with its raw text.
+ */
 export const STATUS_BADGE_CLASSES: Record<string, string> = {
   active: "bg-emerald-100 text-emerald-800 border-emerald-200",
   "in-progress": "bg-blue-100 text-blue-800 border-blue-200",

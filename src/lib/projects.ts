@@ -1,6 +1,7 @@
 import projectsData from "@/data/projects.json";
 import type { PaginatedResult, Project, ProjectFilters } from "./types";
 
+/** Listing page size — the single knob for pagination everywhere. */
 export const PAGE_SIZE = 10;
 
 const projects = projectsData as Project[];
@@ -14,6 +15,15 @@ function matchesQuery(project: Project, query: string): boolean {
   );
 }
 
+/**
+ * Single query function for the listing (DRY): applies search, type, and
+ * status filters, then paginates. Order of operations matters — filter first,
+ * paginate second, so totals reflect the filtered set.
+ *
+ * - Empty/omitted filters are no-ops (everything matches).
+ * - `page` is clamped into [1, totalPages], so an out-of-range URL param
+ *   (e.g. stale after narrowing a filter) still returns a valid page.
+ */
 export function getProjects(filters: ProjectFilters): PaginatedResult<Project> {
   const { query = "", type, status, page = 1 } = filters;
 
@@ -37,6 +47,7 @@ export function getProjects(filters: ProjectFilters): PaginatedResult<Project> {
   };
 }
 
+/** Lookup for the detail page; `undefined` → caller renders 404. */
 export function getProjectById(id: string): Project | undefined {
   return projects.find((p) => p.id === id);
 }
